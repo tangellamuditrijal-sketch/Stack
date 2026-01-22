@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>stack</title>
+  <style>
+    :root{
+      --bg:#0b0d10;
+      --card:#141821;
+      --muted:#8c93a5;
+      --text:#e9ecf2;
+      --accent:#7c5cff;
+      --good:#2bd576;
+      --bad:#ff4d4d;
+      --border:#22283a;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background: radial-gradient(1200px 600px at 20% -10%, rgba(124,92,255,.25), transparent 55%),
+                  radial-gradient(900px 500px at 90% 10%, rgba(43,213,118,.12), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+    }
+    .wrap{
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(20,24,33,.75);
+      backdrop-filter: blur(10px);
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width: 210px;
+    }
+    .logo{
+      width:36px;height:36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(124,92,255,1), rgba(43,213,118,1));
+      box-shadow: 0 10px 25px rgba(124,92,255,.18);
+    }
+    .brand .name{font-size:18px; letter-spacing:.3px}
+    .brand .tag{color:var(--muted); font-size:12px; margin-top:2px}
+    .stats{
+      display:flex;
+      gap:14px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .pill{
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(10,12,16,.35);
+      display:flex;
+      gap:8px;
+      align-items:center;
+      font-size: 13px;
+    }
+    .pill span{color:var(--muted)}
+    .pill strong{font-weight:600}
+    .grid{
+      display:grid;
+      grid-template-columns: 1.35fr .95fr;
+      gap:14px;
+      margin-top:14px;
+    }
+    @media (max-width: 900px){
+      .grid{grid-template-columns: 1fr}
+      .brand{min-width:auto}
+      .stats{justify-content:flex-start}
+    }
+    .card{
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(20,24,33,.65);
+      backdrop-filter: blur(10px);
+      overflow:hidden;
+    }
+    .card .head{
+      padding: 14px 14px 10px 14px;
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .card .head .title{
+      font-size: 15px;
+      color: var(--text);
+    }
+    .card .head .sub{
+      font-size: 12px;
+      color: var(--muted);
+      margin-top:4px;
+    }
+    .card .body{padding: 0 14px 14px 14px}
+    .row{
+      display:flex; gap:10px; align-items:center; justify-content:space-between;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(10,12,16,.28);
+      margin-top:10px;
+    }
+    .row .left{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      min-width: 0;
+    }
+    .row .left .rtitle{
+      font-size: 14px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width: 520px;
+    }
+    .row .left .meta{
+      font-size: 12px;
+      color: var(--muted);
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .badge{
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(20,24,33,.3);
+    }
+    .points{
+      font-size: 13px;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: rgba(124,92,255,.12);
+      white-space:nowrap;
+    }
+    .btn{
+      cursor:pointer;
+      border: 1px solid var(--border);
+      background: rgba(20,24,33,.2);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      transition: transform .06s ease, background .12s ease;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .btn:hover{background: rgba(124,92,255,.12)}
+    .btn:active{transform: translateY(1px)}
+    .btn.primary{
+      border-color: rgba(124,92,255,.45);
+      background: rgba(124,92,255,.18);
+    }
+    .btn.good{
+      border-color: rgba(43,213,118,.5);
+      background: rgba(43,213,118,.14);
+    }
+    .btn.danger{
+      border-color: rgba(255,77,77,.45);
+      background: rgba(255,77,77,.12);
+    }
+    .btn.small{padding: 8px 10px; border-radius: 10px; font-size:12px}
+    .form{
+      display:grid;
+      grid-template-columns: 1fr 120px;
+      gap:10px;
+      margin-top:10px;
+    }
+    .form .full{grid-column: 1 / -1}
+    .input, .select{
+      width:100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(10,12,16,.35);
+      color: var(--text);
+      outline: none;
+      font-size: 13px;
+    }
+    .input::placeholder{color: rgba(140,147,165,.65)}
+    .line{
+      height:1px;
+      background: rgba(34,40,58,.9);
+      margin: 12px 0;
+    }
+    .muted{color: var(--muted); font-size: 12px; line-height: 1.35}
+    .list{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .leader{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(10,12,16,.28);
+    }
+    .leader .who{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      min-width:0;
+    }
+    .leader .who .nm{
+      font-size: 14px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width: 260px;
+    }
+    .leader .who .rk{
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .leader .sc{
+      display:flex; align-items:center; gap:8px;
+      white-space:nowrap;
+    }
+    .dot{
+      width:8px;height:8px;border-radius:999px;background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124,92,255,.12);
+    }
+    .dot.me{background: var(--good); box-shadow: 0 0 0 3px rgba(43,213,118,.12)}
+    .toast{
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20,24,33,.92);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      color: var(--text);
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.show{
+      opacity:1;
+      transform: translateX(-50%) translateY(-2px);
+    }
+    .tiny{
+      font-size: 11px;
+      color: rgba(140,147,165,.8);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <div class="name">stack</div>
+          <div class="tag">quests, points, friends, weekly leaderboard</div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="pill"><span>today</span> <strong id="todayPts">0</strong></div>
+        <div class="pill"><span>weekly</span> <strong id="weekPts">0</strong></div>
+        <div class="pill"><span>all time</span> <strong id="allPts">0</strong></div>
+        <div class="pill"><span>streak</span> <strong id="streak">0</strong></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="head">
+          <div>
+            <div class="title">today's quests</div>
+            <div class="sub" id="todaySub">finish tasks, claim points, climb</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+            <button class="btn small" id="btnResetWeek">reset week</button>
+            <button class="btn small danger" id="btnWipe">wipe data</button>
+          </div>
+        </div>
+        <div class="body">
+          <div class="muted">
+            tap complete to claim points. daily quests reset each day. weekly quests reset each week.
+          </div>
+
+          <div class="line"></div>
+
+          <div id="questList"></div>
+
+          <div class="line"></div>
+
+          <div class="title" style="font-size:14px; margin-bottom:6px;">add a quest</div>
+          <div class="form">
+            <input class="input full" id="qName" placeholder="quest name, ex: vocab" />
+            <input class="input" id="qCategory" placeholder="category" value="school" />
+            <input class="input" id="qPoints" placeholder="points" type="number" min="1" value="50" />
+            <select class="select full" id="qFreq">
+              <option value="daily">daily</option>
+              <option value="weekly">weekly</option>
+              <option value="once">one time</option>
+            </select>
+            <button class="btn primary full" id="btnAdd">add quest</button>
+          </div>
+
+          <div class="tiny" style="margin-top:10px;">
+            tip: keep points honest. vocab 50, workout 100, homework 80 is a solid baseline.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="head">
+          <div>
+            <div class="title">leaderboard</div>
+            <div class="sub" id="lbSub">weekly race, resets every week</div>
+          </div>
+          <button class="btn small" id="btnAddFriend">add friend</button>
+        </div>
+        <div class="body">
+          <div id="leaderboard"></div>
+
+          <div class="line"></div>
+
+          <div class="title" style="font-size:14px; margin-bottom:6px;">friends</div>
+          <div class="muted">these are the people you compete with. their points simulate a bit each day.</div>
+          <div id="friendList" class="list" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const STORAGE_KEY = "stack_v01";
+
+  const $ = (id) => document.getElementById(id);
+
+  function isoDate(d = new Date()){
+    const y = d.getFullYear();
+    const m = String(d.getMonth()+1).padStart(2,"0");
+    const day = String(d.getDate()).padStart(2,"0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function startOfWeek(d = new Date()){
+    // week starts monday (consistent + simple)
+    const dd = new Date(d);
+    const day = dd.getDay(); // 0 sun ... 6 sat
+    const diff = (day === 0 ? -6 : 1 - day);
+    dd.setDate(dd.getDate() + diff);
+    dd.setHours(0,0,0,0);
+    return dd;
+  }
+
+  function weekKey(d = new Date()){
+    const s = startOfWeek(d);
+    return isoDate(s);
+  }
+
+  function safeInt(n, fallback=0){
+    const x = Number(n);
+    return Number.isFinite(x) ? Math.floor(x) : fallback;
+  }
+
+  function uid(){
+    return Math.random().toString(16).slice(2) + Date.now().toString(16);
+  }
+
+  function toast(msg){
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 1400);
+  }
+
+  function defaultState(){
+    const now = new Date();
+    return {
+      me: { name: "you" },
+      quests: [
+        { id: uid(), name: "vocab", category: "school", points: 50, freq: "daily", active: true, createdAt: Date.now() },
+        { id: uid(), name: "homework", category: "school", points: 80, freq: "daily", active: true, createdAt: Date.now() },
+        { id: uid(), name: "workout", category: "fitness", points: 100, freq: "daily", active: true, createdAt: Date.now() }
+      ],
+      // completionLog: { "YYYY-MM-DD": { questId: true } }
+      completionLog: {},
+      allTimePoints: 0,
+      weeklyPoints: 0,
+      weeklyKey: weekKey(now),
+      streak: 0,
+      lastStreakDate: null,
+      friends: [
+        { id: uid(), name: "mia", weeklyPoints: 140, lastSimDate: isoDate(now) },
+        { id: uid(), name: "jay", weeklyPoints: 220, lastSimDate: isoDate(now) },
+        { id: uid(), name: "sam", weeklyPoints: 90,  lastSimDate: isoDate(now) }
+      ]
+    };
+  }
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return defaultState();
+      const st = JSON.parse(raw);
+      // very light validation
+      if(!st || !Array.isArray(st.quests) || !Array.isArray(st.friends)) return defaultState();
+      return st;
+    } catch {
+      return defaultState();
+    }
+  }
+
+  function save(st){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+  }
+
+  function isQuestCompletedToday(st, qid){
+    const d = isoDate();
+    return !!(st.completionLog?.[d]?.[qid]);
+  }
+
+  function isQuestCompletedThisWeek(st, qid){
+    const wk = weekKey(new Date());
+    // scan only this week dates by checking keys with date >= startOfWeek
+    const start = startOfWeek(new Date());
+    const startISO = isoDate(start);
+    const keys = Object.keys(st.completionLog || {});
+    for(const k of keys){
+      if(k < startISO) continue;
+      if(st.completionLog[k]?.[qid]) return true;
+    }
+    return false;
+  }
+
+  function todayPoints(st){
+    const d = isoDate();
+    const log = st.completionLog?.[d] || {};
+    let total = 0;
+    for(const q of st.quests){
+      if(log[q.id]) total += safeInt(q.points,0);
+    }
+    return total;
+  }
+
+  function ensureWeekReset(st){
+    const currentWK = weekKey(new Date());
+    if(st.weeklyKey !== currentWK){
+      st.weeklyKey = currentWK;
+      st.weeklyPoints = 0;
+      // also reset simulated friend weekly points
+      for(const f of st.friends){
+        f.weeklyPoints = 0;
+      }
+      toast("new week, leaderboard reset");
+    }
+  }
+
+  function bumpStreakIfNeeded(st){
+    const d = isoDate();
+    const tp = todayPoints(st);
+    if(tp <= 0) return;
+    if(st.lastStreakDate === d) return;
+
+    // if lastStreakDate was yesterday, +1 else reset to 1
+    if(st.lastStreakDate){
+      const last = new Date(st.lastStreakDate + "T00:00:00");
+      const now = new Date(d + "T00:00:00");
+      const diffDays = Math.round((now - last) / (1000*60*60*24));
+      if(diffDays === 1){
+        st.streak = safeInt(st.streak,0) + 1;
+      } else {
+        st.streak = 1;
+      }
+    } else {
+      st.streak = 1;
+    }
+    st.lastStreakDate = d;
+  }
+
+  function simulateFriends(st){
+    const today = isoDate();
+    for(const f of st.friends){
+      // simulate only once per day per friend
+      if(f.lastSimDate === today) continue;
+
+      // add a little random weekly progress
+      const add = Math.floor(20 + Math.random()*110); // 20..129
+      f.weeklyPoints = safeInt(f.weeklyPoints,0) + add;
+      f.lastSimDate = today;
+    }
+  }
+
+  function render(st){
+    ensureWeekReset(st);
+    simulateFriends(st);
+    save(st);
+
+    $("todayPts").textContent = String(todayPoints(st));
+    $("weekPts").textContent  = String(safeInt(st.weeklyPoints,0));
+    $("allPts").textContent   = String(safeInt(st.allTimePoints,0));
+    $("streak").textContent   = String(safeInt(st.streak,0));
+
+    // quests
+    const list = $("questList");
+    list.innerHTML = "";
+
+    const active = st.quests.filter(q => q.active);
+    if(active.length === 0){
+      const empty = document.createElement("div");
+      empty.className = "muted";
+      empty.textContent = "no quests yet. add one below.";
+      list.appendChild(empty);
+    } else {
+      for(const q of active){
+        const done =
+          q.freq === "daily" ? isQuestCompletedToday(st, q.id) :
+          q.freq === "weekly" ? isQuestCompletedThisWeek(st, q.id) :
+          isQuestCompletedToday(st, q.id); // once behaves like daily completion with deactivate
+
+        const row = document.createElement("div");
+        row.className = "row";
+
+        const left = document.createElement("div");
+        left.className = "left";
+
+        const rtitle = document.createElement("div");
+        rtitle.className = "rtitle";
+        rtitle.textContent = q.name;
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+
+        const cat = document.createElement("span");
+        cat.className = "badge";
+        cat.textContent = q.category || "misc";
+
+        const freq = document.createElement("span");
+        freq.className = "badge";
+        freq.textContent = q.freq;
+
+        meta.appendChild(cat);
+        meta.appendChild(freq);
+
+        left.appendChild(rtitle);
+        left.appendChild(meta);
+
+        const right = document.createElement("div");
+        right.style.display = "flex";
+        right.style.alignItems = "center";
+        right.style.gap = "10px";
+
+        const pts = document.createElement("div");
+        pts.className = "points";
+        pts.textContent = `${q.points} pts`;
+
+        const btn = document.createElement("button");
+        btn.className = "btn small " + (done ? "" : "good");
+        btn.textContent = done ? "done" : "complete";
+        btn.disabled = done;
+
+        btn.onclick = () => {
+          const d = isoDate();
+          st.completionLog[d] = st.completionLog[d] || {};
+          st.completionLog[d][q.id] = true;
+
+          const add = safeInt(q.points,0);
+          st.weeklyPoints = safeInt(st.weeklyPoints,0) + add;
+          st.allTimePoints = safeInt(st.allTimePoints,0) + add;
+
+          // streak update
+          bumpStreakIfNeeded(st);
+
+          if(q.freq === "once"){
+            // turn it off after completion
+            q.active = false;
+          }
+
+          toast(`+${add} points`);
+          save(st);
+          render(st);
+        };
+
+        const del = document.createElement("button");
+        del.className = "btn small danger";
+        del.textContent = "remove";
+        del.onclick = () => {
+          q.active = false;
+          toast("quest removed");
+          save(st);
+          render(st);
+        };
+
+        right.appendChild(pts);
+        right.appendChild(btn);
+        right.appendChild(del);
+
+        row.appendChild(left);
+        row.appendChild(right);
+
+        list.appendChild(row);
+      }
+    }
+
+    // leaderboard
+    const lb = [];
+    lb.push({ id: "me", name: st.me?.name || "you", weeklyPoints: safeInt(st.weeklyPoints,0), me: true });
+    for(const f of st.friends){
+      lb.push({ id: f.id, name: f.name, weeklyPoints: safeInt(f.weeklyPoints,0), me: false });
+    }
+    lb.sort((a,b)=> b.weeklyPoints - a.weeklyPoints);
+
+    const lbWrap = $("leaderboard");
+    lbWrap.innerHTML = "";
+    lb.forEach((p, i) => {
+      const row = document.createElement("div");
+      row.className = "leader";
+
+      const who = document.createElement("div");
+      who.className = "who";
+
+      const nm = document.createElement("div");
+      nm.className = "nm";
+      nm.textContent = p.name;
+
+      const rk = document.createElement("div");
+      rk.className = "rk";
+      rk.textContent = `rank ${i+1}`;
+
+      who.appendChild(nm);
+      who.appendChild(rk);
+
+      const sc = document.createElement("div");
+      sc.className = "sc";
+
+      const dot = document.createElement("div");
+      dot.className = "dot " + (p.me ? "me" : "");
+
+      const pts = document.createElement("div");
+      pts.className = "points";
+      pts.textContent = `${p.weeklyPoints} pts`;
+
+      sc.appendChild(dot);
+      sc.appendChild(pts);
+
+      row.appendChild(who);
+      row.appendChild(sc);
+
+      lbWrap.appendChild(row);
+    });
+
+    // friends list
+    const fl = $("friendList");
+    fl.innerHTML = "";
+    if(st.friends.length === 0){
+      const m = document.createElement("div");
+      m.className = "muted";
+      m.textContent = "no friends yet. add one.";
+      fl.appendChild(m);
+    } else {
+      st.friends.forEach((f) => {
+        const row = document.createElement("div");
+        row.className = "leader";
+
+        const who = document.createElement("div");
+        who.className = "who";
+
+        const nm = document.createElement("div");
+        nm.className = "nm";
+        nm.textContent = f.name;
+
+        const rk = document.createElement("div");
+        rk.className = "rk";
+        rk.textContent = `weekly: ${safeInt(f.weeklyPoints,0)} pts`;
+
+        who.appendChild(nm);
+        who.appendChild(rk);
+
+        const sc = document.createElement("div");
+        sc.className = "sc";
+
+        const edit = document.createElement("button");
+        edit.className = "btn small";
+        edit.textContent = "rename";
+        edit.onclick = () => {
+          const nn = prompt("new name:", f.name);
+          if(!nn) return;
+          f.name = nn.trim().slice(0,24);
+          toast("updated");
+          save(st);
+          render(st);
+        };
+
+        const rm = document.createElement("button");
+        rm.className = "btn small danger";
+        rm.textContent = "remove";
+        rm.onclick = () => {
+          st.friends = st.friends.filter(x => x.id !== f.id);
+          toast("friend removed");
+          save(st);
+          render(st);
+        };
+
+        sc.appendChild(edit);
+        sc.appendChild(rm);
+
+        row.appendChild(who);
+        row.appendChild(sc);
+
+        fl.appendChild(row);
+      });
+    }
+
+    // subtitle
+    const wk = st.weeklyKey || weekKey(new Date());
+    $("lbSub").textContent = `weekly race, week starts ${wk}`;
+  }
+
+  // wire up
+  let state = load();
+  ensureWeekReset(state);
+  save(state);
+
+  $("btnAdd").onclick = () => {
+    const name = $("qName").value.trim();
+    const category = $("qCategory").value.trim() || "misc";
+    const points = safeInt($("qPoints").value, 0);
+    const freq = $("qFreq").value;
+
+    if(!name){
+      toast("give the quest a name");
+      return;
+    }
+    if(points <= 0){
+      toast("points must be > 0");
+      return;
+    }
+
+    state.quests.push({
+      id: uid(),
+      name: name.slice(0,42),
+      category: category.slice(0,16),
+      points,
+      freq,
+      active: true,
+      createdAt: Date.now()
+    });
+
+    $("qName").value = "";
+    toast("quest added");
+    save(state);
+    render(state);
+  };
+
+  $("btnAddFriend").onclick = () => {
+    const nm = prompt("friend name:");
+    if(!nm) return;
+    const name = nm.trim().slice(0,24);
+    if(!name) return;
+
+    state.friends.push({
+      id: uid(),
+      name,
+      weeklyPoints: Math.floor(Math.random()*220),
+      lastSimDate: isoDate(new Date())
+    });
+    toast("friend added");
+    save(state);
+    render(state);
+  };
+
+  $("btnWipe").onclick = () => {
+    const ok = confirm("wipe all data? this clears quests, points, friends.");
+    if(!ok) return;
+    localStorage.removeItem(STORAGE_KEY);
+    state = defaultState();
+    toast("wiped");
+    save(state);
+    render(state);
+  };
+
+  $("btnResetWeek").onclick = () => {
+    const ok = confirm("reset weekly leaderboard now?");
+    if(!ok) return;
+    state.weeklyKey = weekKey(new Date());
+    state.weeklyPoints = 0;
+    for(const f of state.friends) f.weeklyPoints = 0;
+    toast("week reset");
+    save(state);
+    render(state);
+  };
+
+  // first paint
+  render(state);
+})();
+</script>
+</body>
+</html>
